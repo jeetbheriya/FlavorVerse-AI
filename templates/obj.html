@@ -1,0 +1,110 @@
+{% extends 'main.html' %}
+{% block content %}
+<style>
+  .objects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem 0;
+  }
+
+  .object-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    overflow: hidden;
+  }
+
+  .object-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .object-content {
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .object-title {
+    color: var(--text-dark);
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin: 0;
+    text-transform: capitalize;
+  }
+
+  .object-icon {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+  }
+
+  .page-title {
+    color: var(--text-dark);
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    text-align: center;
+    text-transform: capitalize;
+  }
+
+  @media (max-width: 768px) {
+    .objects-grid {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    
+    .page-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+  }
+</style>
+
+<div class="container">
+  <h1 class="page-title">
+    {% if obj_type == 'main-ingredients' %}
+      Main Ingredients
+    {% elif obj_type == 'cuisines' %}
+      Cuisines
+    {% elif obj_type == 'recipe_types' %}
+      Recipe Types
+    {% endif %}
+  </h1>
+
+  <div class="objects-grid">
+    {% for obj in objects %}
+      {% if obj_type == 'main-ingredients' %}
+        <a href="{% url 'main-ingredients-id' obj.id %}" class="object-card">
+          <div class="object-content">
+            <div class="object-icon">
+              <i class="fas fa-carrot"></i>
+            </div>
+            <h2 class="object-title">{{ obj }}</h2>
+          </div>
+        </a>
+      {% elif obj_type == 'cuisines' %}
+        <a href="{% url 'cuisines-id' obj.id %}" class="object-card">
+          <div class="object-content">
+            <div class="object-icon">
+              <i class="fas fa-globe-americas"></i>
+            </div>
+            <h2 class="object-title">{{ obj }}</h2>
+          </div>
+        </a>
+      {% elif obj_type == 'recipe_types' %}
+        <a href="{% url 'recipe-types-id' obj.id %}" class="object-card">
+          <div class="object-content">
+            <div class="object-icon">
+              <i class="fas fa-utensils"></i>
+            </div>
+            <h2 class="object-title">{{ obj }}</h2>
+          </div>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

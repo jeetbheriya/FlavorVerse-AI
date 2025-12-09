@@ -1,0 +1,250 @@
+{% extends 'main.html' %}
+{% block content %}
+<style>
+  .recipe-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .recipe-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .recipe-title {
+    color: var(--primary-color);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .recipe-meta {
+    color: var(--text-light);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .recipe-author {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+  }
+
+  .recipe-author:hover {
+    color: var(--accent-color);
+  }
+
+  .recipe-image-container {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto 3rem;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  .recipe-image {
+    width: 100%;
+    height: 500px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .recipe-image:hover {
+    transform: scale(1.02);
+  }
+
+  .recipe-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .section-title {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-content {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-dark);
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .recipe-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .info-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: var(--secondary-color);
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+  }
+
+  .info-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .info-value {
+    color: var(--text-dark);
+    font-size: 1rem;
+  }
+
+  .messages {
+    list-style: none;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-radius: 8px;
+    background-color: #d4edda;
+    color: #155724;
+  }
+
+  @media (max-width: 768px) {
+    .recipe-title {
+      font-size: 2rem;
+    }
+
+    .recipe-meta {
+      font-size: 1rem;
+    }
+
+    .recipe-image {
+      height: 350px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+    }
+
+    .section-content {
+      font-size: 1rem;
+      padding: 1rem;
+    }
+
+    .info-card {
+      padding: 1rem;
+    }
+  }
+</style>
+
+<div class="recipe-container">
+  <div class="recipe-header">
+    <h1 class="recipe-title">{{ recipe.recipe_name }}</h1>
+    <div class="recipe-meta">
+      <span>By <a href="{% url 'user-profiles' recipe.recipe_author.id %}" class="recipe-author">{{recipe.recipe_author}}</a></span>
+      <span>|</span>
+      <span>Updated: {{recipe.updated_at}}</span>
+    </div>
+  </div>
+
+  <div class="recipe-image-container">
+    {% if recipe.recipe_image %}
+    <img class="recipe-image" src="{{recipe.}}" alt="{{ recipe.recipe_name }}" />
+    {% else %}
+    <p>no image</p>
+    {% endif %}
+  </div>
+
+  <div class="recipe-section">
+    <h2 class="section-title">
+      <i class="fas fa-info-circle"></i>
+      Description
+    </h2>
+    <div class="section-content">
+      {{recipe.recipe_description}}
+    </div>
+  </div>
+
+  <div class="recipe-section">
+    <h2 class="section-title">
+      <i class="fas fa-list"></i>
+      Ingredients
+    </h2>
+    <div class="section-content">
+      {{recipe.recipe_ingredients | safe}}
+    </div>
+  </div>
+
+  <div class="recipe-section">
+    <h2 class="section-title">
+      <i class="fas fa-utensils"></i>
+      Method
+    </h2>
+    <div class="section-content">
+      {{recipe.recipe_method | safe}}
+    </div>
+  </div>
+
+  <div class="recipe-info-grid">
+    <div class="info-card">
+      <div class="info-label">
+        <i class="fas fa-carrot"></i>
+        Main Ingredient
+      </div>
+      <div class="info-value">{{recipe.recipe_main_ingredient}}</div>
+    </div>
+    
+    <div class="info-card">
+      <div class="info-label">
+        <i class="fas fa-clock"></i>
+        Preparation Time
+      </div>
+      <div class="info-value">{{recipe.recipe_prep_time}}</div>
+    </div>
+    
+    <div class="info-card">
+      <div class="info-label">
+        <i class="fas fa-globe-americas"></i>
+        Cuisine
+      </div>
+      <div class="info-value">{{recipe.recipe_cuisine}}</div>
+    </div>
+    
+    <div class="info-card">
+      <div class="info-label">
+        <i class="fas fa-tag"></i>
+        Recipe Type
+      </div>
+      <div class="info-value">{{recipe.recipe_type}}</div>
+    </div>
+  </div>
+</div>
+
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+  <li>{{ message }}</li>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

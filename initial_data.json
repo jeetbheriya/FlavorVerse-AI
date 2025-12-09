@@ -1,0 +1,30 @@
+[
+    {
+        "model": "your_app.MainIngredient",
+        "pk": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "fields": {
+            "ingredient_name": "Chicken"
+        }
+    },
+    {
+        "model": "your_app.Type",
+        "pk": "b2c3d4e5-f678-9012-abcd-ef2345678901",
+        "fields": {
+            "type_name": "Grilled"
+        }
+    },
+    {
+        "model": "your_app.PrepTime",
+        "pk": "c3d4e5f6-7890-1234-abcd-ef3456789012",
+        "fields": {
+            "prep_time": "30 minutes"
+        }
+    },
+    {
+        "model": "your_app.Cuisine",
+        "pk": "d4e5f678-9012-3456-abcd-ef4567890123",
+        "fields": {
+            "cuisine_name": "Italian"
+        }
+    }
+]

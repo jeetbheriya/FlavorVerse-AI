@@ -1,0 +1,224 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8" style="max-width: 800px;">
+    <div style="background: linear-gradient(135deg, #fff, #f8f9fa); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 2rem;">
+        <h1 style="color: #1a73e8; font-size: 2.5rem; font-weight: 700; text-align: center; margin-bottom: 1rem;">Generate Your Personalized Recipe</h1>
+        <p style="color: #5f6368; text-align: center; font-size: 1.1rem; margin-bottom: 2rem;">Let AI create a unique recipe based on your preferences and available ingredients</p>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div style="background-color: {% if message.tags == 'warning' %}#fff3cd{% else %}#d4edda{% endif %}; 
+                color: {% if message.tags == 'warning' %}#856404{% else %}#155724{% endif %}; 
+                padding: 1rem; 
+                border-radius: 8px; 
+                margin-bottom: 1.5rem;
+                border: 1px solid {% if message.tags == 'warning' %}#ffeeba{% else %}#c3e6cb{% endif %};
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;">
+        <i class="fas {% if message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %}"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="POST" style="background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 2rem;">
+        {% csrf_token %}
+        
+        <!-- Dietary Restrictions -->
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; font-size: 1.1rem; font-weight: 600; color: #202124; margin-bottom: 0.5rem;">
+                <i class="fas fa-utensils" style="margin-right: 0.5rem; color: #1a73e8;"></i>
+                Dietary Restrictions
+            </label>
+            <input type="text" 
+                   name="dietary_restrictions" 
+                   style="width: 100%; 
+                          padding: 0.8rem 1rem; 
+                          border: 2px solid #e8eaed; 
+                          border-radius: 8px; 
+                          font-size: 1rem; 
+                          transition: all 0.3s ease;
+                          outline: none;"
+                   placeholder="e.g., gluten-free, vegan, dairy-free"
+                   onFocus="this.style.borderColor='#1a73e8'; this.style.boxShadow='0 0 0 3px rgba(26,115,232,0.2)';"
+                   onBlur="this.style.borderColor='#e8eaed'; this.style.boxShadow='none';" />
+            <div id="dietary-tags" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;"></div>
+        </div>
+        
+        <!-- Preferred Cuisines -->
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; font-size: 1.1rem; font-weight: 600; color: #202124; margin-bottom: 0.5rem;">
+                <i class="fas fa-globe" style="margin-right: 0.5rem; color: #1a73e8;"></i>
+                Preferred Cuisines
+            </label>
+            <select name="preferred_cuisines" 
+                    multiple 
+                    style="width: 100%; 
+                           padding: 0.8rem 1rem; 
+                           border: 2px solid #e8eaed; 
+                           border-radius: 8px; 
+                           font-size: 1rem;
+                           min-height: 120px;
+                           outline: none;"
+                    onFocus="this.style.borderColor='#1a73e8'; this.style.boxShadow='0 0 0 3px rgba(26,115,232,0.2)';"
+                    onBlur="this.style.borderColor='#e8eaed'; this.style.boxShadow='none';">
+                {% for cuisine in cuisines %}
+                    <option value="{{ cuisine.cuisine_name }}" style="padding: 0.5rem;">{{ cuisine.cuisine_name }}</option>
+                {% endfor %}
+            </select>
+            <div id="cuisine-tags" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;"></div>
+            <small style="display: block; color: #5f6368; margin-top: 0.5rem;">Hold Ctrl/Cmd to select multiple cuisines</small>
+        </div>
+        
+        <!-- Available Ingredients -->
+        <div style="margin-bottom: 2.5rem;">
+            <label style="display: block; font-size: 1.1rem; font-weight: 600; color: #202124; margin-bottom: 0.5rem;">
+                <i class="fas fa-carrot" style="margin-right: 0.5rem; color: #1a73e8;"></i>
+                Available Ingredients
+            </label>
+            <input type="text" 
+                   name="available_ingredients" 
+                   style="width: 100%; 
+                          padding: 0.8rem 1rem; 
+                          border: 2px solid #e8eaed; 
+                          border-radius: 8px; 
+                          font-size: 1rem;
+                          outline: none;"
+                   placeholder="Press Enter or comma after each ingredient"
+                   onFocus="this.style.borderColor='#1a73e8'; this.style.boxShadow='0 0 0 3px rgba(26,115,232,0.2)';"
+                   onBlur="this.style.borderColor='#e8eaed'; this.style.boxShadow='none';" />
+            <div id="ingredient-tags" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;"></div>
+        </div>
+        
+        <button type="submit" 
+                style="width: 100%;
+                       background: linear-gradient(135deg, #1a73e8, #1557b0);
+                       color: white;
+                       padding: 1rem;
+                       border: none;
+                       border-radius: 8px;
+                       font-size: 1.1rem;
+                       font-weight: 600;
+                       cursor: pointer;
+                       transition: all 0.3s ease;
+                       display: flex;
+                       align-items: center;
+                       justify-content: center;
+                       gap: 0.5rem;"
+                onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 15px rgba(26,115,232,0.4)';"
+                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+            <i class="fas fa-magic"></i>
+            Generate Recipe
+        </button>
+    </form>
+</div>
+
+<script>
+function createTag(text, container, inputName) {
+    const tag = document.createElement('span');
+    tag.style.cssText = `
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #f1f7fe;
+        color: #1a73e8;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    `;
+    
+    const closeBtn = document.createElement('button');
+    closeBtn.innerHTML = '×';
+    closeBtn.style.cssText = `
+        border: none;
+        background: none;
+        color: #1a73e8;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    `;
+    
+    closeBtn.onmouseover = () => {
+        closeBtn.style.backgroundColor = '#1a73e8';
+        closeBtn.style.color = 'white';
+    };
+    
+    closeBtn.onmouseout = () => {
+        closeBtn.style.backgroundColor = 'transparent';
+        closeBtn.style.color = '#1a73e8';
+    };
+    
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = inputName;
+    input.value = text;
+    
+    tag.textContent = text;
+    tag.appendChild(closeBtn);
+    tag.appendChild(input);
+    
+    closeBtn.addEventListener('click', () => {
+        tag.remove();
+    });
+    
+    container.appendChild(tag);
+}
+
+function setupTagInput(inputSelector, containerSelector, inputName) {
+    const input = document.querySelector(inputSelector);
+    const container = document.querySelector(containerSelector);
+    
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            const text = input.value.trim();
+            if (text) {
+                createTag(text, container, inputName);
+                input.value = '';
+            }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupTagInput('input[name="dietary_restrictions"]', '#dietary-tags', 'dietary_restrictions');
+    setupTagInput('input[name="available_ingredients"]', '#ingredient-tags', 'available_ingredients');
+    
+    const cuisineSelect = document.querySelector('select[name="preferred_cuisines"]');
+    const cuisineContainer = document.querySelector('#cuisine-tags');
+    
+    cuisineSelect.addEventListener('change', () => {
+        const selectedOptions = Array.from(cuisineSelect.selectedOptions);
+        cuisineContainer.innerHTML = '';
+        selectedOptions.forEach(option => {
+            createTag(option.value, cuisineContainer, 'preferred_cuisines');
+        });
+    });
+
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', (e) => {
+        const dietaryTags = document.querySelectorAll('#dietary-tags input[type="hidden"]');
+        const cuisineTags = document.querySelectorAll('#cuisine-tags input[type="hidden"]');
+        const ingredientTags = document.querySelectorAll('#ingredient-tags input[type="hidden"]');
+
+        if (dietaryTags.length === 0 && cuisineTags.length === 0 && ingredientTags.length === 0) {
+            e.preventDefault();
+            alert('Please add at least one dietary restriction, cuisine preference, or available ingredient.');
+        }
+    });
+});
+</script>
+{% endblock %} 

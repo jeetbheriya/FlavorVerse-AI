@@ -1,0 +1,52 @@
+{% extends 'main.html' %} {% block content %}
+{% block search_bar %}{% endblock search_bar %}
+<style>
+    .main-content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        padding-left: 25rem;
+        /* This is a crucial addition to make the flex container fill the space */
+        flex-grow: 1; 
+    }
+    form {
+        max-width: 500px;
+        width: 100%;
+        padding: 2rem;
+        background-color: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+    }
+    h1 {
+        font-family: 'Inter', sans-serif;
+        color: var(--text-dark);
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2.2rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+</style>
+<form method="post" action="">
+  {% csrf_token %}
+  <h1>Log in</h1>
+  <div class="mb-3">
+    <label for="username" class="form-label">Username</label>
+    <input type="text" class="form-control" name="username" />
+  </div>
+  <div class="mb-3">
+    <label for="password" class="form-label">Password</label>
+    <input type="password" name="password" class="form-control" />
+  </div>
+  <button type="submit" class="btn btn-primary">Submit</button>
+</form>
+
+{% if messages %}
+<ul class="messages">
+  {% for message in messages %}
+  <li>{{ message }}</li>
+  {% endfor %}
+</ul>
+{% endif %} {% endblock %}

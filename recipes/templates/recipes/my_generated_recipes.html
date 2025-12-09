@@ -1,0 +1,129 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8" style="max-width: 1200px;">
+    <!-- Header Section -->
+    <div style="background: linear-gradient(135deg, #fff, #f8f9fa); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 2rem; text-align: center;">
+        <h1 style="color: #1a73e8; font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem;">My Generated Recipes</h1>
+        <p style="color: #5f6368; font-size: 1.1rem;">Your collection of AI-generated personalized recipes</p>
+    </div>
+
+    <!-- Recipe Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+        {% for ai_recipe in generated_recipes %}
+        <div style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease, box-shadow 0.3s ease;"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.15)';"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.1)';">
+            
+            <!-- Recipe Header -->
+            <div style="background: linear-gradient(135deg, #1a73e8, #1557b0); padding: 1.5rem; color: white;">
+                <h2 style="font-size: 1.4rem; font-weight: 600; margin-bottom: 0.5rem;">
+                    <a href="{% url 'recipe-page' ai_recipe.generated_recipe.id %}" 
+                       style="color: white; text-decoration: none; display: block;"
+                       onmouseover="this.style.opacity='0.9';"
+                       onmouseout="this.style.opacity='1';">
+                        {{ ai_recipe.generated_recipe.recipe_name }}
+                    </a>
+                </h2>
+                <div style="font-size: 0.9rem; opacity: 0.9;">
+                    Generated on {{ ai_recipe.created_at|date:"F j, Y" }}
+                </div>
+            </div>
+
+            <!-- Recipe Details -->
+            <div style="padding: 1.5rem;">
+                {% if ai_recipe.dietary_restrictions %}
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1rem; font-weight: 600; color: #202124; margin-bottom: 0.75rem; display: flex; align-items: center;">
+                        <i class="fas fa-utensils" style="color: #1a73e8; margin-right: 0.5rem;"></i>
+                        Dietary Restrictions
+                    </h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        {% for restriction in ai_recipe.dietary_restrictions.split %}
+                        <span style="background: #f1f7fe; color: #1a73e8; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.9rem; font-weight: 500;">
+                            {{ restriction }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if ai_recipe.preferred_cuisines %}
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1rem; font-weight: 600; color: #202124; margin-bottom: 0.75rem; display: flex; align-items: center;">
+                        <i class="fas fa-globe" style="color: #1a73e8; margin-right: 0.5rem;"></i>
+                        Preferred Cuisines
+                    </h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        {% for cuisine in ai_recipe.preferred_cuisines.split %}
+                        <span style="background: #f1f7fe; color: #1a73e8; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.9rem; font-weight: 500;">
+                            {{ cuisine }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if ai_recipe.available_ingredients %}
+                <div style="margin-bottom: 1rem;">
+                    <h3 style="font-size: 1rem; font-weight: 600; color: #202124; margin-bottom: 0.75rem; display: flex; align-items: center;">
+                        <i class="fas fa-carrot" style="color: #1a73e8; margin-right: 0.5rem;"></i>
+                        Key Ingredients
+                    </h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        {% for ingredient in ai_recipe.available_ingredients.split %}
+                        <span style="background: #f1f7fe; color: #1a73e8; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.9rem; font-weight: 500;">
+                            {{ ingredient }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- View Recipe Button -->
+                <a href="{% url 'recipe-page' ai_recipe.generated_recipe.id %}"
+                   style="display: inline-block; width: 100%; text-align: center; background: #1a73e8; color: white; padding: 0.8rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 500; margin-top: 1rem; transition: all 0.3s ease;"
+                   onmouseover="this.style.backgroundColor='#1557b0';"
+                   onmouseout="this.style.backgroundColor='#1a73e8';">
+                    <i class="fas fa-eye" style="margin-right: 0.5rem;"></i>
+                    View Full Recipe
+                </a>
+
+                <!-- Edit and Delete Buttons -->
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <a href="{% url 'update-recipe' ai_recipe.generated_recipe.id %}"
+                       style="flex: 1; text-align: center; background: #34a853; color: white; padding: 0.8rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.3s ease;"
+                       onmouseover="this.style.backgroundColor='#2d8e47';"
+                       onmouseout="this.style.backgroundColor='#34a853';">
+                        <i class="fas fa-edit" style="margin-right: 0.5rem;"></i>
+                        Edit
+                    </a>
+                    <a href="{% url 'delete-recipe' ai_recipe.generated_recipe.id %}"
+                       style="flex: 1; text-align: center; background: #ea4335; color: white; padding: 0.8rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.3s ease;"
+                       onmouseover="this.style.backgroundColor='#d33426';"
+                       onmouseout="this.style.backgroundColor='#ea4335';">
+                        <i class="fas fa-trash" style="margin-right: 0.5rem;"></i>
+                        Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <!-- Empty State -->
+        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem; background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <div style="color: #5f6368; font-size: 1.2rem; margin-bottom: 1.5rem;">
+                <i class="fas fa-robot" style="font-size: 3rem; color: #1a73e8; margin-bottom: 1rem; display: block;"></i>
+                You haven't generated any recipes yet
+            </div>
+            <a href="{% url 'generate-recipe' %}"
+               style="display: inline-block; background: linear-gradient(135deg, #1a73e8, #1557b0); color: white; padding: 1rem 2rem; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.3s ease;"
+               onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 15px rgba(26,115,232,0.4)';"
+               onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                <i class="fas fa-magic" style="margin-right: 0.5rem;"></i>
+                Generate Your First Recipe
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %} 
